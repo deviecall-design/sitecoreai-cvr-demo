@@ -11,14 +11,19 @@ const makeRequest = ({
   geo = {},
   query,
   cookie,
+  pathname = '/',
 }: {
   geo?: CvrGeolocation;
   query?: string;
   cookie?: string;
+  pathname?: string;
 } = {}): NextRequest =>
   ({
     nextUrl: {
+      pathname,
       searchParams: new URLSearchParams(query),
+      locale: undefined,
+      defaultLocale: undefined,
     },
     headers: new Headers({
       ...(geo.city ? { 'x-vercel-ip-city': geo.city } : {}),
@@ -32,6 +37,17 @@ const makeRequest = ({
   }) as unknown as NextRequest;
 
 describe('Vercel IP geolocation location resolution', () => {
+  it('handles a NextRequest without NextURL locale configuration', () => {
+    const request = makeRequest();
+
+    expect(request.nextUrl.locale).toBeUndefined();
+    expect(request.nextUrl.defaultLocale).toBeUndefined();
+    expect(getLocationContext(request).locale).toBe('en');
+  });
+
+  it('uses English as the default locale for requests with no detected location', () => {
+    expect(resolveLocation({}).locale).toBe('en');
+  });
   it('maps Sydney to the English Sydney experience', () => {
     const request = makeRequest({
       geo: { city: 'Sydney', country: 'AU', region: 'NSW' },

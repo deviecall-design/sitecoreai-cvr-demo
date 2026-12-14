@@ -1,4 +1,4 @@
-import { type NextRequest } from 'next/server';
+import { type NextRequest, type NextResponse } from 'next/server';
 import {
   defineProxy,
   PreviewProxy,
@@ -18,7 +18,17 @@ const preview = new PreviewProxy({
     ...scConfig.api.edge,
 });
 
-const locale = new LocaleProxy({
+class CvrLocaleProxy extends LocaleProxy {
+  protected getLanguage(req: NextRequest, res?: NextResponse): string {
+    const cvrLocale = req.headers.get('x-cvr-locale');
+    if (cvrLocale && routing.locales.includes(cvrLocale)) {
+      return cvrLocale;
+    }
+    return super.getLanguage(req, res);
+  }
+}
+
+const locale = new CvrLocaleProxy({
   /**
    * List of sites for site resolver to work with
    */
@@ -27,6 +37,7 @@ const locale = new LocaleProxy({
    * List of all supported locales configured in routing.ts
    */
   locales: routing.locales.slice(),
+  defaultLanguage: scConfig.defaultLanguage,
   // This function determines if the middleware should be turned off on per-request basis.
   // Certain paths are ignored by default (e.g. files and Next.js API routes), but you may wish to disable more.
   // This is an important performance consideration since Next.js Edge middleware runs on every request.
@@ -84,7 +95,6 @@ const personalize = new PersonalizeProxy({
 
 export default async function proxy(req: NextRequest) {
   const location = getLocationContext(req);
-  req.nextUrl.locale = location.locale;
   req.headers.set('x-cvr-location', location.experience);
   req.headers.set('x-cvr-locale', location.locale);
   if (location.geo.city) req.headers.set('x-cvr-city', location.geo.city);
