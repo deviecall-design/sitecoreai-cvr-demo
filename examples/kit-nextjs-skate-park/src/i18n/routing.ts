@@ -3,7 +3,9 @@ import sitecoreConfig from 'sitecore.config';
 
 export const routing = defineRouting({
   // A list of all locales that are supported
-  locales: [sitecoreConfig.defaultLanguage],
+  locales: [sitecoreConfig.defaultLanguage, 'ja'].filter(
+    (locale, index, locales) => locales.indexOf(locale) === index
+  ),
 
   // Used when no locale matches
   defaultLocale: sitecoreConfig.defaultLanguage,

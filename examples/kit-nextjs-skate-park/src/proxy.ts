@@ -11,6 +11,7 @@ import sites from '.sitecore/sites.json';
 import scConfig from 'sitecore.config';
 import { routing } from './i18n/routing';
 import client from './lib/sitecore-client';
+import { getLocationContext, getPersonalizeGeoData } from './lib/geolocation';
 
 const preview = new PreviewProxy({
     client,
@@ -68,6 +69,12 @@ const personalize = new PersonalizeProxy({
   sites,
   ...scConfig.api.edge,
   ...scConfig.personalize,
+  extractGeoDataCb: (req) => {
+    if (!req) {
+      return {};
+    }
+    return getPersonalizeGeoData(req);
+  },
   // This function determines if the middleware should be turned off on per-request basis.
   // Certain paths are ignored by default (e.g. Next.js API routes), but you may wish to disable more.
   // By default it is disabled while in development mode.
@@ -75,8 +82,29 @@ const personalize = new PersonalizeProxy({
   skip: () => false,
 });
 
-export default function proxy(req: NextRequest) {
-  return defineProxy(preview, locale, multisite, redirects, personalize).exec(req);
+export default async function proxy(req: NextRequest) {
+  const location = getLocationContext(req);
+  req.nextUrl.locale = location.locale;
+  req.headers.set('x-cvr-location', location.experience);
+  req.headers.set('x-cvr-locale', location.locale);
+  if (location.geo.city) req.headers.set('x-cvr-city', location.geo.city);
+  if (location.geo.country) req.headers.set('x-cvr-country', location.geo.country);
+  if (location.geo.region) req.headers.set('x-cvr-region', location.geo.region);
+
+  const response = await defineProxy(preview, locale, multisite, redirects, personalize).exec(req);
+
+  if (location.override) {
+    response.cookies.set('cvr_location', location.override.toLowerCase(), {
+      path: '/',
+      httpOnly: false,
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 30,
+    });
+  }
+  response.headers.set('x-cvr-location', location.experience);
+  response.headers.set('x-cvr-locale', location.locale);
+
+  return response;
 }
 
 export const config = {
