@@ -57,7 +57,7 @@ describe('Vercel IP geolocation location resolution', () => {
       experience: 'Sydney',
       locale: 'en',
       override: undefined,
-      geo: { city: 'Sydney', country: 'AU', region: 'NSW' },
+      geo: { city: 'Sydney', country: 'AU', region: 'New South Wales' },
     });
   });
 
@@ -70,7 +70,7 @@ describe('Vercel IP geolocation location resolution', () => {
       experience: 'Melbourne',
       locale: 'en',
       override: undefined,
-      geo: { city: 'Melbourne', country: 'AU', region: 'VIC' },
+      geo: { city: 'Melbourne', country: 'AU', region: 'Victoria' },
     });
   });
 
@@ -121,7 +121,7 @@ describe('Vercel IP geolocation location resolution', () => {
     expect(resolveLocation({}, 'Melbourne').geo).toEqual({
       city: 'Melbourne',
       country: 'AU',
-      region: 'VIC',
+      region: 'Victoria',
     });
   });
 
@@ -135,7 +135,19 @@ describe('Vercel IP geolocation location resolution', () => {
     ).toEqual({
       city: 'Sydney',
       country: 'AU',
-      region: 'NSW',
+      region: 'New South Wales',
+    });
+
+    expect(
+      getPersonalizeGeoData(
+        makeRequest({
+          geo: { city: 'Melbourne', country: 'AU', region: 'VIC' },
+        })
+      )
+    ).toEqual({
+      city: 'Melbourne',
+      country: 'AU',
+      region: 'Victoria',
     });
 
     expect(

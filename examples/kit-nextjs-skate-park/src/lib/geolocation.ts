@@ -19,6 +19,30 @@ const OVERRIDE_COOKIE = 'cvr_location';
 const LOCATION_QUERY_PARAM = 'location';
 const LEGACY_LOCATION_QUERY_PARAM = 'cvr_location';
 
+const AUSTRALIAN_STATE_NAMES: Record<string, string> = {
+  act: 'Australian Capital Territory',
+  nsw: 'New South Wales',
+  nt: 'Northern Territory',
+  qld: 'Queensland',
+  sa: 'South Australia',
+  tas: 'Tasmania',
+  vic: 'Victoria',
+  wa: 'Western Australia',
+};
+
+const normalizeRegion = (country: string | undefined, region: string | undefined): string | undefined => {
+  if (!region) {
+    return undefined;
+  }
+
+  if (country?.toUpperCase() === 'AU') {
+    const normalizedRegion = region.trim().toLowerCase();
+    return AUSTRALIAN_STATE_NAMES[normalizedRegion] ?? region.trim();
+  }
+
+  return region.trim();
+};
+
 const normalizeOverride = (value: string | null | undefined): CvrExperience | undefined => {
   switch (value?.trim().toLowerCase()) {
     case 'sydney':
@@ -72,10 +96,11 @@ export const getManualLocationOverride = (request: NextRequest): CvrExperience |
 export const getVercelGeolocation = (request: NextRequest): CvrGeolocation => {
   const city = decodeHeader(request.headers.get('x-vercel-ip-city'));
   const country = decodeHeader(request.headers.get('x-vercel-ip-country'))?.toUpperCase();
-  const region = decodeHeader(
+  const rawRegion = decodeHeader(
     request.headers.get('x-vercel-ip-country-region') ??
       request.headers.get('x-vercel-ip-country-region-name')
   );
+  const region = normalizeRegion(country, rawRegion);
 
   return {
     ...(city ? { city } : {}),
@@ -94,7 +119,7 @@ export const resolveLocation = (
         experience: 'Sydney',
         locale: 'en',
         override,
-        geo: { city: 'Sydney', country: 'AU', region: 'NSW' },
+          geo: { city: 'Sydney', country: 'AU', region: 'New South Wales' },
       };
     }
     if (override === 'Melbourne') {
@@ -102,7 +127,7 @@ export const resolveLocation = (
         experience: 'Melbourne',
         locale: 'en',
         override,
-        geo: { city: 'Melbourne', country: 'AU', region: 'VIC' },
+          geo: { city: 'Melbourne', country: 'AU', region: 'Victoria' },
       };
     }
     if (override === 'Tokyo') {
