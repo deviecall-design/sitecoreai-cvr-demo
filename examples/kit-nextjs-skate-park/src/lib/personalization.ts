@@ -6,6 +6,8 @@ export type PersonalizationResult = {
 };
 
 export type PersonalizeHttpDiagnostic = {
+  edgeHostname: string | null;
+  resolvedSiteId: string | null;
   responseReceived: boolean;
   httpStatus: number | null;
   responseShape: 'object' | 'array' | 'null' | 'non_json_or_empty' | 'transport_error';
@@ -95,15 +97,26 @@ export const instrumentPersonalizeHttp = async <T>(
   const originalFetch = globalThis.fetch;
 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const url =
+    const urlValue =
       typeof input === 'string'
         ? input
         : input instanceof URL
           ? input.toString()
           : input.url;
 
-    if (!url.includes('/v1/personalize')) {
+    if (!urlValue.includes('/v1/personalize')) {
       return originalFetch(input, init);
+    }
+
+    let edgeHostname: string | null = null;
+    let resolvedSiteId: string | null = null;
+    try {
+      const parsedUrl = new URL(urlValue, 'https://localhost');
+      edgeHostname = parsedUrl.origin;
+      resolvedSiteId = parsedUrl.searchParams.get('siteId');
+    } catch {
+      edgeHostname = null;
+      resolvedSiteId = null;
     }
 
     let response: Response;
@@ -111,6 +124,8 @@ export const instrumentPersonalizeHttp = async <T>(
       response = await originalFetch(input, init);
     } catch (error) {
       log({
+        edgeHostname,
+        resolvedSiteId,
         responseReceived: false,
         httpStatus: null,
         responseShape: 'transport_error',
@@ -137,6 +152,8 @@ export const instrumentPersonalizeHttp = async <T>(
     }
 
     log({
+      edgeHostname,
+      resolvedSiteId,
       responseReceived: true,
       httpStatus: response.status,
       ...responseShape,

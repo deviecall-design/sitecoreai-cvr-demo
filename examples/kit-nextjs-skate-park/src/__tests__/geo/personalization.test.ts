@@ -70,6 +70,8 @@ describe('personalization response safety', () => {
       expect(result).toEqual({ variantId: 'sydney-variant' });
       expect(diagnostics).toEqual([
         expect.objectContaining({
+          edgeHostname: 'https://localhost',
+          resolvedSiteId: 'test',
           responseReceived: true,
           httpStatus: 200,
           responseShape: 'object',
@@ -109,6 +111,8 @@ describe('personalization response safety', () => {
 
       expect(diagnostics).toEqual([
         expect.objectContaining({
+          edgeHostname: 'https://localhost',
+          resolvedSiteId: 'test',
           responseReceived: true,
           httpStatus: 401,
           responseShape: 'object',
@@ -146,6 +150,8 @@ describe('personalization response safety', () => {
 
       expect(diagnostics).toEqual([
         expect.objectContaining({
+          edgeHostname: 'https://localhost',
+          resolvedSiteId: 'test',
           responseReceived: true,
           httpStatus: 200,
           responseShape: 'null',
@@ -185,6 +191,8 @@ describe('personalization response safety', () => {
     } finally {
       expect(diagnostics).toEqual([
         expect.objectContaining({
+          edgeHostname: 'https://localhost',
+          resolvedSiteId: 'test',
           responseReceived: false,
           httpStatus: null,
           responseShape: 'transport_error',
