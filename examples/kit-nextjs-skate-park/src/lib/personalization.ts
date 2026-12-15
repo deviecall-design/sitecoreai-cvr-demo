@@ -5,6 +5,13 @@ export type PersonalizationResult = {
   variantId?: string | null;
 };
 
+export const resolvePersonalizeScope = (
+  publicScope: string | undefined,
+  pagesScope: string | undefined,
+  sitecoreScope: string | undefined
+): string | undefined =>
+  publicScope?.trim() || pagesScope?.trim() || sitecoreScope?.trim() || undefined;
+
 export const parsePersonalizationTimeout = (
   value: string | undefined,
   fallback = DEFAULT_PERSONALIZATION_TIMEOUT

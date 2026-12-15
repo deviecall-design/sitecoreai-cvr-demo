@@ -108,14 +108,38 @@ class CvrPersonalizeProxy extends PersonalizeProxy {
         variantIds,
         geo,
       });
+      if (result && typeof result === 'object' && 'variantId' in result) {
+        const variantId =
+          typeof result.variantId === 'string' && result.variantId.length > 0
+            ? 'matched'
+            : 'no_match';
+        console.debug('[PersonalizeProxy] Personalization result', {
+          result: variantId,
+          friendlyIdConfigured: Boolean(friendlyId),
+          variantCount: variantIds?.length ?? 0,
+          geoFields: [
+            ...(geo?.city ? ['city'] : []),
+            ...(geo?.country ? ['country'] : []),
+            ...(geo?.region ? ['region'] : []),
+          ],
+          scopeConfigured: Boolean(scConfig.personalize?.scope),
+        });
+      } else {
+        console.debug('[PersonalizeProxy] Personalization returned null or no usable response');
+      }
       return normalizePersonalizationResult(result);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      let reason = 'request_error';
       if (message.includes('[IE-003] Timeout exceeded')) {
-        console.debug('[PersonalizeProxy] CDP personalization timed out; using default');
-      } else {
-        console.debug('[PersonalizeProxy] Personalization unavailable; using default');
+        reason = 'timeout';
+      } else if (/auth|401|403|unauthor|forbidden/i.test(message)) {
+        reason = 'authentication_or_authorization';
       }
+      console.debug('[PersonalizeProxy] Personalization unavailable; using default', {
+        reason,
+        scopeConfigured: Boolean(scConfig.personalize?.scope),
+      });
       return { variantId: '' };
     }
   }

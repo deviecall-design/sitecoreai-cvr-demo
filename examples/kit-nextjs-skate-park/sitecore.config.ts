@@ -1,5 +1,14 @@
 import { defineConfig } from '@sitecore-content-sdk/nextjs/config';
-import { parsePersonalizationTimeout } from './src/lib/personalization';
+import {
+  parsePersonalizationTimeout,
+  resolvePersonalizeScope,
+} from './src/lib/personalization';
+
+const personalizeScope = resolvePersonalizeScope(
+  process.env.NEXT_PUBLIC_PERSONALIZE_SCOPE,
+  process.env.PAGES_PERSONALIZE_SCOPE,
+  process.env.SITECORE_PERSONALIZE_SCOPE
+);
 /**
  * @type {import('@sitecore-content-sdk/nextjs/config').SitecoreConfig}
  * See the documentation for `defineConfig`:
@@ -32,7 +41,7 @@ export default defineConfig({
     useCookieResolution: () => process.env.VERCEL_ENV === 'preview',
   },
   personalize: {
-    scope: process.env.NEXT_PUBLIC_PERSONALIZE_SCOPE,
+    scope: personalizeScope,
     edgeTimeout: parsePersonalizationTimeout(process.env.PERSONALIZE_MIDDLEWARE_EDGE_TIMEOUT),
     cdpTimeout: parsePersonalizationTimeout(process.env.PERSONALIZE_MIDDLEWARE_CDP_TIMEOUT),
   },
