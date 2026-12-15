@@ -12,7 +12,10 @@ import scConfig from 'sitecore.config';
 import { routing } from './i18n/routing';
 import client from './lib/sitecore-client';
 import { getLocationContext, getPersonalizeGeoData } from './lib/geolocation';
-import { normalizePersonalizationResult } from './lib/personalization';
+import {
+  instrumentPersonalizeHttp,
+  normalizePersonalizationResult,
+} from './lib/personalization';
 
 const preview = new PreviewProxy({
     client,
@@ -100,14 +103,19 @@ class CvrPersonalizeProxy extends PersonalizeProxy {
     geo?: { city?: string; country?: string; region?: string };
   }): Promise<{ variantId: string }> {
     try {
-      const result = await super.personalize({
-        params,
-        friendlyId,
-        language,
-        timeout,
-        variantIds,
-        geo,
-      });
+      const result = await instrumentPersonalizeHttp(
+        () =>
+          super.personalize({
+            params,
+            friendlyId,
+            language,
+            timeout,
+            variantIds,
+            geo,
+          }),
+        Boolean(scConfig.personalize?.scope),
+        Boolean(scConfig.api.edge.contextId)
+      );
       if (result && typeof result === 'object' && 'variantId' in result) {
         const variantId =
           typeof result.variantId === 'string' && result.variantId.length > 0

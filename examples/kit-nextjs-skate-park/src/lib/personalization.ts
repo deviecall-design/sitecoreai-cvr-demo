@@ -5,6 +5,18 @@ export type PersonalizationResult = {
   variantId?: string | null;
 };
 
+export type PersonalizeHttpDiagnostic = {
+  responseReceived: boolean;
+  httpStatus: number | null;
+  responseShape: 'object' | 'array' | 'null' | 'non_json_or_empty' | 'transport_error';
+  responseKeyNames: string[];
+  variantIdExists: boolean;
+  scopeConfigured: boolean;
+  contextConfigured: boolean;
+};
+
+export type PersonalizeHttpDiagnosticLog = (diagnostic: PersonalizeHttpDiagnostic) => void;
+
 export const resolvePersonalizeScope = (
   publicScope: string | undefined,
   pagesScope: string | undefined,
@@ -36,4 +48,108 @@ export const normalizePersonalizationResult = (
     return { variantId: result.variantId };
   }
   return { variantId: '' };
+};
+
+export const inspectPersonalizeResponseShape = (
+  value: unknown
+): Pick<
+  PersonalizeHttpDiagnostic,
+  'responseShape' | 'responseKeyNames' | 'variantIdExists'
+> => {
+  if (value === null) {
+    return {
+      responseShape: 'null',
+      responseKeyNames: [],
+      variantIdExists: false,
+    };
+  }
+  if (Array.isArray(value)) {
+    return {
+      responseShape: 'array',
+      responseKeyNames: [],
+      variantIdExists: false,
+    };
+  }
+  if (value && typeof value === 'object') {
+    const keyNames = Object.keys(value).sort();
+    return {
+      responseShape: 'object',
+      responseKeyNames: keyNames,
+      variantIdExists: keyNames.includes('variantId'),
+    };
+  }
+  return {
+    responseShape: 'non_json_or_empty',
+    responseKeyNames: [],
+    variantIdExists: false,
+  };
+};
+
+export const instrumentPersonalizeHttp = async <T>(
+  execute: () => Promise<T>,
+  scopeConfigured: boolean,
+  contextConfigured: boolean,
+  log: PersonalizeHttpDiagnosticLog = (diagnostic) =>
+    console.debug('[PersonalizeProxy] HTTP diagnostic', diagnostic)
+): Promise<T> => {
+  const originalFetch = globalThis.fetch;
+
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url =
+      typeof input === 'string'
+        ? input
+        : input instanceof URL
+          ? input.toString()
+          : input.url;
+
+    if (!url.includes('/v1/personalize')) {
+      return originalFetch(input, init);
+    }
+
+    let response: Response;
+    try {
+      response = await originalFetch(input, init);
+    } catch (error) {
+      log({
+        responseReceived: false,
+        httpStatus: null,
+        responseShape: 'transport_error',
+        responseKeyNames: [],
+        variantIdExists: false,
+        scopeConfigured,
+        contextConfigured,
+      });
+      throw error instanceof Error
+        ? error
+        : new Error('[IE-003] Personalize transport request failed');
+    }
+
+    let responseShape = inspectPersonalizeResponseShape(undefined);
+    try {
+      const parsed = await response.clone().json();
+      responseShape = inspectPersonalizeResponseShape(parsed);
+    } catch {
+      responseShape = {
+        responseShape: 'non_json_or_empty',
+        responseKeyNames: [],
+        variantIdExists: false,
+      };
+    }
+
+    log({
+      responseReceived: true,
+      httpStatus: response.status,
+      ...responseShape,
+      scopeConfigured,
+      contextConfigured,
+    });
+
+    return response;
+  }) as typeof fetch;
+
+  try {
+    return await execute();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 };
