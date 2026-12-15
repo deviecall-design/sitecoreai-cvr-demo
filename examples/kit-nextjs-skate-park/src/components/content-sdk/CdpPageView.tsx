@@ -37,11 +37,15 @@ const CdpPageView = (): JSX.Element => {
 
     const language = route.itemLanguage || config.defaultLanguage;
     const scope = config.personalize?.scope;
+    const variantId = context?.variantId;
 
+    if (typeof variantId !== 'string' || variantId.length === 0) {
+      return;
+    }
     const pageVariantId = CdpHelper.getPageVariantId(
       route.itemId,
       language,
-      context.variantId as string,
+      variantId,
       scope
     );
     // there can be cases where Events are not initialized which are expected to reject
@@ -52,7 +56,7 @@ const CdpPageView = (): JSX.Element => {
       pageVariantId,
       language,
     }).catch((e) => console.debug(e));
-  }, [mode, route, context.variantId, siteName]);
+  }, [mode, route, context?.variantId, siteName]);
 
   return <></>;
 };

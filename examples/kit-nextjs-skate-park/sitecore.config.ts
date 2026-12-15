@@ -1,4 +1,5 @@
 import { defineConfig } from '@sitecore-content-sdk/nextjs/config';
+import { parsePersonalizationTimeout } from './src/lib/personalization';
 /**
  * @type {import('@sitecore-content-sdk/nextjs/config').SitecoreConfig}
  * See the documentation for `defineConfig`:
@@ -32,7 +33,7 @@ export default defineConfig({
   },
   personalize: {
     scope: process.env.NEXT_PUBLIC_PERSONALIZE_SCOPE,
-    edgeTimeout: parseInt(process.env.PERSONALIZE_MIDDLEWARE_EDGE_TIMEOUT || '500', 10),
-    cdpTimeout: parseInt(process.env.PERSONALIZE_MIDDLEWARE_CDP_TIMEOUT || '500', 10),
+    edgeTimeout: parsePersonalizationTimeout(process.env.PERSONALIZE_MIDDLEWARE_EDGE_TIMEOUT),
+    cdpTimeout: parsePersonalizationTimeout(process.env.PERSONALIZE_MIDDLEWARE_CDP_TIMEOUT),
   },
 });

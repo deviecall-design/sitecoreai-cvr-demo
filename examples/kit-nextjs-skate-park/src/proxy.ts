@@ -12,6 +12,7 @@ import scConfig from 'sitecore.config';
 import { routing } from './i18n/routing';
 import client from './lib/sitecore-client';
 import { getLocationContext, getPersonalizeGeoData } from './lib/geolocation';
+import { normalizePersonalizationResult } from './lib/personalization';
 
 const preview = new PreviewProxy({
     client,
@@ -73,7 +74,54 @@ const redirects = new RedirectsProxy({
   skip: () => false,
 });
 
-const personalize = new PersonalizeProxy({
+class CvrPersonalizeProxy extends PersonalizeProxy {
+  protected async personalize({
+    params,
+    friendlyId,
+    language,
+    timeout,
+    variantIds,
+    geo,
+  }: {
+    params: {
+      referrer: string;
+      utm: {
+        campaign: string | undefined;
+        source: string | undefined;
+        medium: string | undefined;
+        content: string | undefined;
+        [key: string]: string | undefined;
+      };
+    };
+    friendlyId: string;
+    language: string;
+    timeout?: number;
+    variantIds?: string[];
+    geo?: { city?: string; country?: string; region?: string };
+  }): Promise<{ variantId: string }> {
+    try {
+      const result = await super.personalize({
+        params,
+        friendlyId,
+        language,
+        timeout,
+        variantIds,
+        geo,
+      });
+      return normalizePersonalizationResult(result);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes('[IE-003] Timeout exceeded')) {
+        console.debug('[PersonalizeProxy] CDP personalization timed out; using default');
+      } else {
+        console.debug('[PersonalizeProxy] Personalization unavailable; using default');
+      }
+      return { variantId: '' };
+    }
+  }
+}
+
+const personalize = new CvrPersonalizeProxy({
   /**
    * List of sites for site resolver to work with
    */
