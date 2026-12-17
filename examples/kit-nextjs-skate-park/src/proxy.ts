@@ -1,9 +1,10 @@
-import { type NextRequest, type NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 import {
   defineProxy,
   PreviewProxy,
   AppRouterMultisiteProxy,
   PersonalizeProxy,
+  ProxyBase,
   RedirectsProxy,
   LocaleProxy,
 } from '@sitecore-content-sdk/nextjs/proxy';
@@ -16,6 +17,7 @@ import {
   instrumentPersonalizeHttp,
   normalizePersonalizationResult,
 } from './lib/personalization';
+import { getDemoLocationRewrite, resolveDemoLocation } from './lib/demo-location';
 
 const preview = new PreviewProxy({
     client,
@@ -76,6 +78,32 @@ const redirects = new RedirectsProxy({
   // This is an important performance consideration since Next.js Edge middleware runs on every request.
   skip: () => false,
 });
+
+class DemoLocationVariantProxy extends ProxyBase {
+  async handle(req: NextRequest, res: NextResponse): Promise<NextResponse> {
+    const selection = resolveDemoLocation(
+      req.nextUrl.searchParams.get('location'),
+      process.env
+    );
+    if (!selection || this.disabled(req, res) || this.isPreview(req)) {
+      return res;
+    }
+
+    const rewritePath = getDemoLocationRewrite(this.getPathname(req, res), selection);
+    if (!rewritePath) {
+      const message = `Demo mode variant ID is not configured for ${selection.city}.`;
+      console.error(`[DemoLocationVariantProxy] ${message}`);
+      return new NextResponse(message, {
+        status: 500,
+        headers: { 'content-type': 'text/plain; charset=utf-8' },
+      });
+    }
+
+    return this.rewrite(rewritePath, req, res);
+  }
+}
+
+const demoLocationVariant = new DemoLocationVariantProxy({ sites });
 
 class CvrPersonalizeProxy extends PersonalizeProxy {
   protected async personalize({
@@ -170,7 +198,8 @@ const personalize = new CvrPersonalizeProxy({
   // Certain paths are ignored by default (e.g. Next.js API routes), but you may wish to disable more.
   // By default it is disabled while in development mode.
   // This is an important performance consideration since Next.js Edge middleware runs on every request.
-  skip: () => false,
+  skip: (req) =>
+    Boolean(resolveDemoLocation(req.nextUrl.searchParams.get('location'), process.env)),
 });
 
 export default async function proxy(req: NextRequest) {
@@ -181,7 +210,14 @@ export default async function proxy(req: NextRequest) {
   if (location.geo.country) req.headers.set('x-cvr-country', location.geo.country);
   if (location.geo.region) req.headers.set('x-cvr-region', location.geo.region);
 
-  const response = await defineProxy(preview, locale, multisite, redirects, personalize).exec(req);
+  const response = await defineProxy(
+    preview,
+    locale,
+    multisite,
+    redirects,
+    demoLocationVariant,
+    personalize
+  ).exec(req);
 
   if (location.override) {
     response.cookies.set('cvr_location', location.override.toLowerCase(), {

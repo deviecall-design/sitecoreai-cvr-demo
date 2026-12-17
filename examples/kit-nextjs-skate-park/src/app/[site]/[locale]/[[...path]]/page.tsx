@@ -14,6 +14,7 @@ import Providers from "src/Providers";
 import { NextIntlClientProvider } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { getBaseUrl } from "src/lib/utils";
+import { resolveDemoLocation } from "src/lib/demo-location";
 
 type PageProps = {
   params: Promise<{
@@ -22,11 +23,21 @@ type PageProps = {
     path?: string[];
     [key: string]: string | string[] | undefined;
   }>;
+  searchParams?: Promise<{
+    location?: string | string[];
+  }>;
 };
 
-export default async function Page({ params }: PageProps) {
+export default async function Page({ params, searchParams }: PageProps) {
   const { site, locale, path } = await params;
   const draft = await draftMode();
+  const query = await searchParams;
+  const locationValue = Array.isArray(query?.location)
+    ? query.location[0]
+    : query?.location;
+  const demoLocation = draft.isEnabled
+    ? undefined
+    : resolveDemoLocation(locationValue, process.env);
   const baseUrl = getBaseUrl();
 
   // Set site and locale to be available in src/i18n/request.ts for fetching the dictionary
@@ -59,11 +70,21 @@ export default async function Page({ params }: PageProps) {
   );
 
   return (
-    <NextIntlClientProvider>
-      <Providers page={page} componentProps={componentProps}>
-        <Layout page={page} baseUrl={baseUrl || undefined} />
-      </Providers>
-    </NextIntlClientProvider>
+    <>
+      {demoLocation && (
+        <div
+          role="status"
+          className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950"
+        >
+          Simulated location (demo mode): {demoLocation.city}
+        </div>
+      )}
+      <NextIntlClientProvider>
+        <Providers page={page} componentProps={componentProps}>
+          <Layout page={page} baseUrl={baseUrl || undefined} />
+        </Providers>
+      </NextIntlClientProvider>
+    </>
   );
 }
 
