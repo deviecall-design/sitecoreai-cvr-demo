@@ -7,6 +7,7 @@ export type DemoLocationEnvironment = Record<string, string | undefined>;
 
 export type DemoLocationSelection = {
   city: DemoLocation;
+  locale: 'en';
   variantId: string | undefined;
 };
 
@@ -45,7 +46,7 @@ export const resolveDemoLocation = (
   };
   const variantId = variantIds[city]?.trim();
 
-  return { city, variantId: variantId || undefined };
+  return { city, locale: 'en', variantId: variantId || undefined };
 };
 
 export const getDemoLocationRewrite = (

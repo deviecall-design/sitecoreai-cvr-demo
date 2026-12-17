@@ -14,22 +14,25 @@ const previewEnvironment: DemoLocationEnvironment = {
   VERCEL_ENV: 'preview',
   DEMO_MODE_LOCATION_SYDNEY_VARIANT_ID: 'sydney-published-id',
   DEMO_MODE_LOCATION_MELBOURNE_VARIANT_ID: 'melbourne-published-id',
-  DEMO_MODE_LOCATION_TOKYO_VARIANT_ID: 'tokyo-published-id',
+  DEMO_MODE_LOCATION_TOKYO_VARIANT_ID: 'c9e9e91f2d904d60b015e81ff0a7a380',
 };
 
 describe('demo location variants', () => {
   it('resolves requested city names to their configured published variant IDs', () => {
     expect(resolveDemoLocation('Sydney', previewEnvironment)).toEqual({
       city: 'Sydney',
+      locale: 'en',
       variantId: 'sydney-published-id',
     });
     expect(resolveDemoLocation('MELBOURNE', previewEnvironment)).toEqual({
       city: 'Melbourne',
+      locale: 'en',
       variantId: 'melbourne-published-id',
     });
     expect(resolveDemoLocation('Tokyo', previewEnvironment)).toEqual({
       city: 'Tokyo',
-      variantId: 'tokyo-published-id',
+      locale: 'en',
+      variantId: 'c9e9e91f2d904d60b015e81ff0a7a380',
     });
   });
 
@@ -38,6 +41,17 @@ describe('demo location variants', () => {
 
     expect(selection && getDemoLocationRewrite('/skate-park/en', selection)).toBe(
       '/skate-park/en/_variantId_sydney-published-id'
+    );
+  });
+
+  it('uses English and the published Tokyo variant ID for the Tokyo demo override', () => {
+    const selection = resolveDemoLocation('Tokyo', previewEnvironment);
+
+    expect(selection?.locale).toBe('en');
+    expect(
+      selection && getDemoLocationRewrite('/skate-park/en', selection)
+    ).toBe(
+      '/skate-park/en/_variantId_c9e9e91f2d904d60b015e81ff0a7a380'
     );
   });
 
@@ -56,7 +70,11 @@ describe('demo location variants', () => {
       DEMO_MODE_LOCATION_TOKYO_VARIANT_ID: '',
     });
 
-    expect(selection).toEqual({ city: 'Tokyo', variantId: undefined });
+    expect(selection).toEqual({
+      city: 'Tokyo',
+      locale: 'en',
+      variantId: undefined,
+    });
     expect(selection && getDemoLocationRewrite('/skate-park/ja', selection)).toBeUndefined();
   });
 });

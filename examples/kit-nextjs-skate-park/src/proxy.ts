@@ -204,8 +204,14 @@ const personalize = new CvrPersonalizeProxy({
 
 export default async function proxy(req: NextRequest) {
   const location = getLocationContext(req);
+  const demoLocation = resolveDemoLocation(
+    req.nextUrl.searchParams.get('location'),
+    process.env
+  );
+  const requestLocale = demoLocation?.locale ?? location.locale;
+
   req.headers.set('x-cvr-location', location.experience);
-  req.headers.set('x-cvr-locale', location.locale);
+  req.headers.set('x-cvr-locale', requestLocale);
   if (location.geo.city) req.headers.set('x-cvr-city', location.geo.city);
   if (location.geo.country) req.headers.set('x-cvr-country', location.geo.country);
   if (location.geo.region) req.headers.set('x-cvr-region', location.geo.region);
@@ -228,7 +234,7 @@ export default async function proxy(req: NextRequest) {
     });
   }
   response.headers.set('x-cvr-location', location.experience);
-  response.headers.set('x-cvr-locale', location.locale);
+  response.headers.set('x-cvr-locale', requestLocale);
 
   return response;
 }
