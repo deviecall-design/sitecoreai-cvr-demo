@@ -1,0 +1,31 @@
+﻿city,language,variant_query_value,component,slot,proposed_item_name,field_role,proposed_value,target_sitecore_item_id,actual_field_name,sitecore_page_variant,verify_component_is_independent,review_status
+sydney,en-AU,Sydney,section,section,CVR-sydney-news-intro,heading,Sydney Skate Scene,,,,,PENDING
+sydney,en-AU,Sydney,section,section,CVR-sydney-news-intro,introduction,"From Bondi Beach's concrete skate bowl to the city's coastal skate style, discover the places, gear and everyday inspiration behind Sydney skating. Whether you're planning a session or building your setup, start with the local scene.",,,,,PENDING
+sydney,en-AU,Sydney,tile,left,CVR-sydney-bondi-culture,title,Ride the Bondi Bowl,,,,,PENDING
+sydney,en-AU,Sydney,tile,left,CVR-sydney-bondi-culture,description,"On Campbell Parade beside Bondi Beach, Bondi Skate Park brings bowl riding and ocean views together. Explore the rhythm of this coastal skate spot, respect the flow and find inspiration for your next session.",,,,,PENDING
+sydney,en-AU,Sydney,tile,left,CVR-sydney-bondi-culture,image,assets/sydney_bondi_skate_culture.jpg,,,,,PENDING
+sydney,en-AU,Sydney,tile,left,CVR-sydney-bondi-culture,image_alt,Illustrative scene of a skateboarder carving a concrete bowl beside the ocean at Bondi Beach,,,,,PENDING
+sydney,en-AU,Sydney,tile,right,CVR-sydney-coastal-essentials,title,Sydney Skate Essentials,,,,,PENDING
+sydney,en-AU,Sydney,tile,right,CVR-sydney-coastal-essentials,description,"A fresh deck, grippy shoes and everyday layers fit right into Sydney's beach-to-city rhythm. Discover practical skate gear and easygoing coastal style for the journey from pavement to park.",,,,,PENDING
+sydney,en-AU,Sydney,tile,right,CVR-sydney-coastal-essentials,image,assets/sydney_coastal_skate_essentials.jpg,,,,,PENDING
+sydney,en-AU,Sydney,tile,right,CVR-sydney-coastal-essentials,image_alt,"Skateboard deck, grip tape, helmet, shoes and clothing arranged on a coastal boardwalk",,,,,PENDING
+melbourne,en-AU,Melbourne,section,section,CVR-melbourne-news-intro,heading,Melbourne Skate Scene,,,,,PENDING
+melbourne,en-AU,Melbourne,section,section,CVR-melbourne-news-intro,introduction,"Melbourne blends city-centre skating with independent street style. Find your line at Riverslide in Alexandra Gardens, then explore the boards, clothing and creative energy that shape a Melbourne skate day.",,,,,PENDING
+melbourne,en-AU,Melbourne,tile,left,CVR-melbourne-riverslide,title,Discover Riverslide,,,,,PENDING
+melbourne,en-AU,Melbourne,tile,left,CVR-melbourne-riverslide,description,"Set in Alexandra Gardens just outside the CBD, Riverslide Skate Park offers room to develop your skills and connect with other riders. With lessons, a skate shop and a café, it's a local starting point for a skate session.",,,,,PENDING
+melbourne,en-AU,Melbourne,tile,left,CVR-melbourne-riverslide,image,assets/melbourne_riverslide_skate_scene.jpg,,,,,PENDING
+melbourne,en-AU,Melbourne,tile,left,CVR-melbourne-riverslide,image_alt,Illustrative skateboarder on a concrete ramp with Melbourne-inspired skyline and park trees,,,,,PENDING
+melbourne,en-AU,Melbourne,tile,right,CVR-melbourne-laneway-style,title,Laneway Skate Style,,,,,PENDING
+melbourne,en-AU,Melbourne,tile,right,CVR-melbourne-laneway-style,description,"Melbourne's laneways put art and individual style in the spotlight. Think relaxed layers, reliable skate shoes and a board ready for an urban session—practical pieces with a creative edge.",,,,,PENDING
+melbourne,en-AU,Melbourne,tile,right,CVR-melbourne-laneway-style,image,assets/melbourne_laneway_street_style.jpg,,,,,PENDING
+melbourne,en-AU,Melbourne,tile,right,CVR-melbourne-laneway-style,image_alt,Skateboarder wearing casual streetwear beside a colourful mural in a Melbourne-inspired laneway,,,,,PENDING
+tokyo,ja-JP,Tokyo,section,section,CVR-tokyo-news-intro,heading,東京のスケートカルチャー,,,,,PENDING
+tokyo,ja-JP,Tokyo,section,section,CVR-tokyo-news-intro,introduction,渋谷のストリートカルチャーから宮下公園のスケート場まで。東京ならではのスケートスポットやファッション、セッションに役立つアイテムをご紹介します。自分らしいスタイルで、街の魅力を楽しもう。,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,left,CVR-tokyo-shibuya-miyashita,title,渋谷で楽しむスケート,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,left,CVR-tokyo-shibuya-miyashita,description,ファッションや音楽が交差する渋谷。宮下公園にはスケート場があり、スケートボードを楽しむためのスクールも開催されています。東京の街で、自分らしいスケートカルチャーを見つけよう。,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,left,CVR-tokyo-shibuya-miyashita,image,assets/tokyo_shibuya_skate_culture.jpg,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,left,CVR-tokyo-shibuya-miyashita,image_alt,東京・渋谷をイメージした都市のスケートパークで滑るスケートボーダーのイメージ画像,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,right,CVR-tokyo-skate-essentials,title,東京のスケートアイテム,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,right,CVR-tokyo-skate-essentials,description,スケートデッキ、シューズ、ヘルメットなど、セッションに役立つ基本アイテムをチェック。東京のストリートスタイルに似合う、機能性とデザインを両立したギアを選ぼう。,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,right,CVR-tokyo-skate-essentials,image,assets/tokyo_skate_gear_essentials.jpg,,,,,PENDING
+tokyo,ja-JP,Tokyo,tile,right,CVR-tokyo-skate-essentials,image_alt,東京のデザインショップ風の空間に並ぶスケートデッキ、シューズ、ヘルメットとアクセサリー,,,,,PENDING
