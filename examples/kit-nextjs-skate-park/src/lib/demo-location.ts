@@ -5,6 +5,11 @@ export type DemoLocation = Exclude<CvrExperience, 'Default'>;
 
 export type DemoLocationEnvironment = Record<string, string | undefined>;
 
+export type DemoLocationGeo = {
+  city?: string;
+  country?: string;
+};
+
 export type DemoLocationSelection = {
   city: DemoLocation;
   locale: 'en';
@@ -28,13 +33,24 @@ const normalizeDemoLocation = (
 
 export const resolveDemoLocation = (
   value: string | null | undefined,
-  environment: DemoLocationEnvironment
+  environment: DemoLocationEnvironment,
+  geo: DemoLocationGeo = {}
 ): DemoLocationSelection | undefined => {
   if (environment.DEMO_MODE_LOCATION !== 'true' || environment.VERCEL_ENV !== 'preview') {
     return undefined;
   }
 
-  const city = normalizeDemoLocation(value);
+  const override = normalizeDemoLocation(value);
+  const country = geo.country?.trim().toUpperCase();
+  const geoCity = normalizeDemoLocation(geo.city);
+  const city =
+    override ??
+    (country === 'AU' && (geoCity === 'Sydney' || geoCity === 'Melbourne')
+      ? geoCity
+      : country === 'JP'
+        ? 'Tokyo'
+        : undefined);
+
   if (!city) {
     return undefined;
   }

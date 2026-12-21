@@ -44,6 +44,68 @@ describe('demo location variants', () => {
     );
   });
 
+  it('selects the Sydney variant from normalized Australian geo headers', () => {
+    expect(
+      resolveDemoLocation(null, previewEnvironment, {
+        country: ' au ',
+        city: ' sYDNeY ',
+      })
+    ).toEqual({
+      city: 'Sydney',
+      locale: 'en',
+      variantId: 'sydney-published-id',
+    });
+  });
+
+  it('selects the Melbourne variant from Australian geo headers', () => {
+    expect(
+      resolveDemoLocation(null, previewEnvironment, {
+        country: 'AU',
+        city: 'Melbourne',
+      })
+    ).toEqual({
+      city: 'Melbourne',
+      locale: 'en',
+      variantId: 'melbourne-published-id',
+    });
+  });
+
+  it('selects the Tokyo variant for Japan regardless of city', () => {
+    expect(
+      resolveDemoLocation(null, previewEnvironment, {
+        country: ' jp ',
+        city: 'Osaka',
+      })
+    ).toEqual({
+      city: 'Tokyo',
+      locale: 'en',
+      variantId: 'c9e9e91f2d904d60b015e81ff0a7a380',
+    });
+  });
+
+  it('leaves unmatched or missing geo locations on the normal homepage', () => {
+    expect(
+      resolveDemoLocation(null, previewEnvironment, {
+        country: 'US',
+        city: 'Seattle',
+      })
+    ).toBeUndefined();
+    expect(resolveDemoLocation(null, previewEnvironment)).toBeUndefined();
+  });
+
+  it('gives a valid manual location override priority over geo headers', () => {
+    expect(
+      resolveDemoLocation(' Sydney ', previewEnvironment, {
+        country: 'AU',
+        city: 'Melbourne',
+      })
+    ).toEqual({
+      city: 'Sydney',
+      locale: 'en',
+      variantId: 'sydney-published-id',
+    });
+  });
+
   it('uses English and the published Tokyo variant ID for the Tokyo demo override', () => {
     const selection = resolveDemoLocation('Tokyo', previewEnvironment);
 

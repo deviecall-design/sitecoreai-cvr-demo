@@ -12,7 +12,11 @@ import sites from '.sitecore/sites.json';
 import scConfig from 'sitecore.config';
 import { routing } from './i18n/routing';
 import client from './lib/sitecore-client';
-import { getLocationContext, getPersonalizeGeoData } from './lib/geolocation';
+import {
+  getLocationContext,
+  getPersonalizeGeoData,
+  getVercelGeolocation,
+} from './lib/geolocation';
 import {
   instrumentPersonalizeHttp,
   normalizePersonalizationResult,
@@ -79,12 +83,17 @@ const redirects = new RedirectsProxy({
   skip: () => false,
 });
 
+const getDemoLocationForRequest = (req: NextRequest) => {
+  return resolveDemoLocation(
+    req.nextUrl.searchParams.get('location'),
+    process.env,
+    req.nextUrl.pathname === '/' ? getVercelGeolocation(req) : {}
+  );
+};
+
 class DemoLocationVariantProxy extends ProxyBase {
   async handle(req: NextRequest, res: NextResponse): Promise<NextResponse> {
-    const selection = resolveDemoLocation(
-      req.nextUrl.searchParams.get('location'),
-      process.env
-    );
+    const selection = getDemoLocationForRequest(req);
     if (!selection || this.disabled(req, res) || this.isPreview(req)) {
       return res;
     }
@@ -198,16 +207,12 @@ const personalize = new CvrPersonalizeProxy({
   // Certain paths are ignored by default (e.g. Next.js API routes), but you may wish to disable more.
   // By default it is disabled while in development mode.
   // This is an important performance consideration since Next.js Edge middleware runs on every request.
-  skip: (req) =>
-    Boolean(resolveDemoLocation(req.nextUrl.searchParams.get('location'), process.env)),
+  skip: (req) => Boolean(getDemoLocationForRequest(req)),
 });
 
 export default async function proxy(req: NextRequest) {
   const location = getLocationContext(req);
-  const demoLocation = resolveDemoLocation(
-    req.nextUrl.searchParams.get('location'),
-    process.env
-  );
+  const demoLocation = getDemoLocationForRequest(req);
   const requestLocale = demoLocation?.locale ?? location.locale;
 
   req.headers.set('x-cvr-location', location.experience);
